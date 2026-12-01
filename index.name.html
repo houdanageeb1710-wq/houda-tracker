@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظّم مقاولات وتحضيرات هدى</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(155deg, #fff5f9 0%, #f6efff 52%, #fef9fb 100%);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-border: #f3d9e6;
+      --ink: #35273b;
+      --muted: #7e6a88;
+      --pink: #e56b9d;
+      --pink-dark: #c94d80;
+      --pink-soft: #ffe7f1;
+      --lavender: #9b7ede;
+      --lavender-soft: #f0e9ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+      --shadow: 0 12px 32px rgba(168, 99, 146, 0.1);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Cairo", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--ink);
+      padding: 20px 14px 48px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #4c2a54;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--lavender-soft);
+      color: #5d3fb8;
+      border: 1px solid #ddd0ff;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--lavender);
+    }
+
+    .status-pill.online {
+      background: var(--green-soft);
+      color: #15803d;
+      border-color: var(--green-border);
+    }
+
+    .status-pill.online .status-dot {
+      background: var(--green);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: "Cairo", sans-serif;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: #5a3e66;
+      border: 1px solid #ead4e2;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .btn-ghost:hover {
+      background: #fff7fb;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .grid-2 .card {
+      margin-bottom: 0;
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #4b2852;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-row .field {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #53365a;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #edd6e5;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(229, 107, 157, 0.14);
+    }
+
+    .exec-toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .exec-choice {
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      border: 1.5px solid #e6d2e0;
+      background: #fff;
+      color: #6d5876;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .exec-choice.active-not {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .exec-choice.active-done {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-pink {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--pink), #d85b92);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(229, 107, 157, 0.28);
+    }
+
+    .btn-pink:hover {
+      background: linear-gradient(135deg, var(--pink-dark), #c74780);
+    }
+
+    .btn-green {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge-count {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-box {
+      background: #fff9fc;
+      border: 1px solid #f4dce9;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .stat-box.done-box {
+      background: #f2fdf5;
+      border-color: #bbf7d0;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #4a2652;
+      margin-top: 2px;
+    }
+
+    .stat-box.done-box .stat-val {
+      color: var(--green);
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters-bar input {
+      flex: 1 1 220px;
+    }
+
+    .filters-bar select {
+      flex: 0 1 180px;
+    }
+
+    .client-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .client-item {
+      background: #fff;
+      border: 1px solid #f3dce9;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .client-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--lavender-soft);
+      color: #6945c9;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .client-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #3d2244;
+    }
+
+    .client-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .client-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-btn.is-done {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .status-btn.is-pending {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .btn-del {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 16px;
+      border: 1.5px dashed #f0d3e3;
+      border-radius: 18px;
+      background: #fffbfd;
+      color: var(--muted);
+    }
+
+    .empty-flower {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .report-table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid #f5e2ed;
+    }
+
+    th {
+      color: #5a3863;
+      font-weight: 800;
+      background: #fff8fc;
+    }
+
+    .pill-mini-done {
+      background: var(--green-soft);
+      color: #15803d;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .pill-mini-pending {
+      background: var(--amber-soft);
+      color: var(--amber);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #3d2144;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>منظّم مقاولات وتحضيرات هدى</h1>
+        <p>متابعة المقايسات والتحضيرات وحالة التنفيذ والتقارير اليومية والشهرية</p>
+      </div>
+      <div id="cloudStatus" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="cloudStatusText">جاري الاتصال بالسحابة...</span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-ghost" onclick="exportBackup()">نسخة احتياطية</button>
+        <button type="button" class="btn-ghost" onclick="document.getElementById('importFile').click()">استرجاع ملف</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <!-- إضافة مقايسة -->
+      <section class="card">
+        <h2 class="card-title">إضافة مقايسة جديدة</h2>
+        <p class="card-sub">سجّلي اسم العميل وعدد الفتحات وحددي حالة التنفيذ مباشرة</p>
+        <form id="quoteForm" onsubmit="handleAddQuote(event)">
+          <div class="field">
+            <label for="quoteClient">اسم العميل</label>
+            <input type="text" id="quoteClient" placeholder="مثال: محمود احمد" required />
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="quoteOpenings">عدد الفتحات</label>
+              <input type="number" id="quoteOpenings" min="1" placeholder="مثال: 6" required />
+            </div>
+            <div class="field">
+              <label for="quoteDate">تاريخ المقايسة</label>
+              <input type="date" id="quoteDate" required />
+            </div>
+          </div>
+          <div class="field" style="margin-top: 12px; margin-bottom: 6px;">
+            <label>حالة التنفيذ</label>
+          </div>
+          <div class="exec-toggle-group">
+            <button type="button" id="choicePending" class="exec-choice active-not" onclick="setNewQuoteExecuted(false)">
+              لم يُنفذ
+            </button>
+            <button type="button" id="choiceExecuted" class="exec-choice" onclick="setNewQuoteExecuted(true)">
+              ✓ تم التنفيذ
+            </button>
+          </div>
+          <button type="submit" class="btn-pink">+ إضافة المقايسة</button>
+        </form>
+      </section>
+
+      <!-- تسجيل تحضير -->
+      <section class="card">
+        <h2 class="card-title">تسجيل تحضير</h2>
+        <p class="card-sub">بيحوّل حالة العميل تلقائياً لـ "تم التنفيذ" باللون الأخضر</p>
+        <form id="prepForm" onsubmit="handleAddPrep(event)">
+          <div class="field">
+            <label for="prepClient">اسم العميل (اختاري من القائمة أو اكتبيه)</label>
+            <input type="text" id="prepClient" list="clientsDatalist" placeholder="اختاري العميل أو اكتبي اسمه..." required />
+            <datalist id="clientsDatalist"></datalist>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="prepOpenings">عدد فتحات التحضير</label>
+              <input type="number" id="prepOpenings" min="1" placeholder="عدد الفتحات" required />
+            </div>
+            <div class="field">
+              <label for="prepDate">تاريخ التحضير</label>
+              <input type="date" id="prepDate" required />
+            </div>
+          </div>
+          <button type="submit" class="btn-green" style="margin-top: 12px;">✓ تسجيل تحضير وتأكيد التنفيذ</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- سجل العملاء والمقايسات -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="card-title">
+            سجل العملاء والمقايسات
+            <span id="clientsCountBadge" class="badge-count">0</span>
+          </h2>
+          <p class="card-sub" style="margin-bottom:0">تقدري تضغطي على حالة العميل لتغييرها بسرعة - متزامن لحظياً</p>
+        </div>
+      </div>
+
+      <div class="filters-bar">
+        <input type="search" id="searchInput" placeholder="ابحثي باسم العميل..." oninput="renderAll()" />
+        <select id="statusFilter" onchange="renderAll()">
+          <option value="all">الكل</option>
+          <option value="executed">تم التنفيذ</option>
+          <option value="pending">لم يُنفذ</option>
+        </select>
+      </div>
+
+      <div id="clientsList" class="client-list"></div>
+    </section>
+
+    <!-- التقرير اليومي -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="card-title">التقرير اليومي</h2>
+          <p class="card-sub" style="margin-bottom:0">ملخص المقايسات والتحضيرات والفتحات لليوم المحدد</p>
+        </div>
+        <div style="width: 190px;">
+          <input type="date" id="dailyReportDate" onchange="renderDailyReport()" />
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">مقايسات اليوم</div>
+          <div id="dailyQuotesCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">فتحات المقايسات</div>
+          <div id="dailyQuoteOpenings" class="stat-val">0</div>
+        </div>
+        <div class="stat-box done-box">
+          <div class="stat-label">تحضيرات اليوم (منفّذ)</div>
+          <div id="dailyPrepsCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-box done-box">
+          <div class="stat-label">فتحات التحضير</div>
+          <div id="dailyPrepOpenings" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <div id="dailyReportTableWrap" class="report-table-wrap"></div>
+    </section>
+
+    <!-- التقرير الشهري -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="card-title">التقرير الشهري</h2>
+          <p class="card-sub" style="margin-bottom:0">كم مقايسة وفتحة اتعملت في الشهر وكم اتنفذ منها بالعملاء</p>
+        </div>
+        <div style="width: 190px;">
+          <input type="month" id="monthlyReportMonth" onchange="renderMonthlyReport()" />
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">مقايسات الشهر</div>
+          <div id="monthlyQuotesCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">إجمالي فتحات الشهر</div>
+          <div id="monthlyTotalOpenings" class="stat-val">0</div>
+        </div>
+        <div class="stat-box done-box">
+          <div class="stat-label">تم تنفيذه (عملاء)</div>
+          <div id="monthlyExecutedCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-box done-box">
+          <div class="stat-label">فتحات تم تنفيذها</div>
+          <div id="monthlyExecutedOpenings" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <div id="monthlyReportTableWrap" class="report-table-wrap"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAKkqEkEndyWG76GVBbaj1pdCPkxuTi_8",
+      authDomain: "houda-tracker.firebaseapp.com",
+      databaseURL: "https://houda-tracker-default-rtdb.firebaseio.com",
+      projectId: "houda-tracker",
+      storageBucket: "houda-tracker.firebasestorage.app",
+      messagingSenderId: "976928418688",
+      appId: "1:976928418688:web:3bd56a266470b3b1d7e3a5"
+    };
+
+    const STORAGE_KEY = "houda_tracker_records_v1";
+    const CLOUD_PATH = "houdaPersonalTracker/records";
+
+    let records = [];
+    let newQuoteExecuted = false;
+    let dbRef = null;
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthStr() {
+      return getTodayStr().slice(0, 7);
+    }
+
+    function normalizeName(name) {
+      return String(name || "").trim().replace(/\s+/g, " ");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function setCloudStatus(online, text) {
+      const pill = document.getElementById("cloudStatus");
+      const label = document.getElementById("cloudStatusText");
+      pill.classList.toggle("online", !!online);
+      label.textContent = text;
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        records = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function syncCloud() {
+      if (!dbRef) return;
+      dbRef.set(records).then(() => {
+        setCloudStatus(true, "متصل ومزامن لحظياً");
+      }).catch(() => {
+        setCloudStatus(false, "محفوظ محلياً (بانتظار السحابة)");
+      });
+    }
+
+    function persistAll() {
+      saveLocal();
+      renderAll();
+      syncCloud();
+    }
+
+    function initFirebase() {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.database();
+        dbRef = db.ref(CLOUD_PATH);
+
+        dbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (Array.isArray(val)) {
+            records = val;
+            saveLocal();
+            renderAll();
+            setCloudStatus(true, "متصل ومزامن لحظياً");
+          } else if (val === null && records.length > 0) {
+            syncCloud();
+          } else {
+            setCloudStatus(true, "متصل ومزامن لحظياً");
+          }
+        }, () => {
+          setCloudStatus(false, "محفوظ محلياً (تحققي من القواعد)");
+        });
+      } catch (e) {
+        setCloudStatus(false, "محفوظ محلياً");
+      }
+    }
+
+    function setNewQuoteExecuted(val) {
+      newQuoteExecuted = !!val;
+      const btnPending = document.getElementById("choicePending");
+      const btnExec = document.getElementById("choiceExecuted");
+      btnPending.className = "exec-choice" + (!newQuoteExecuted ? " active-not" : "");
+      btnExec.className = "exec-choice" + (newQuoteExecuted ? " active-done" : "");
+    }
+
+    function handleAddQuote(e) {
+      e.preventDefault();
+      const clientName = normalizeName(document.getElementById("quoteClient").value);
+      const openings = parseInt(document.getElementById("quoteOpenings").value, 10);
+      const date = document.getElementById("quoteDate").value || getTodayStr();
+
+      if (!clientName || !openings || openings < 1) return;
+
+      records.unshift({
+        id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type: "quote",
+        clientName,
+        openings,
+        date,
+        executed: newQuoteExecuted,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("quoteClient").value = "";
+      document.getElementById("quoteOpenings").value = "";
+      setNewQuoteExecuted(false);
+      persistAll();
+      showToast("تمت إضافة المقايسة بنجاح");
+    }
+
+    function handleAddPrep(e) {
+      e.preventDefault();
+      const clientName = normalizeName(document.getElementById("prepClient").value);
+      const openings = parseInt(document.getElementById("prepOpenings").value, 10);
+      const date = document.getElementById("prepDate").value || getTodayStr();
+
+      if (!clientName || !openings || openings < 1) return;
+
+      const lowerTarget = clientName.toLowerCase();
+      records.forEach((item) => {
+        if (item.type === "quote" && normalizeName(item.clientName).toLowerCase() === lowerTarget) {
+          item.executed = true;
+        }
+      });
+
+      records.unshift({
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type: "prep",
+        clientName,
+        openings,
+        date,
+        executed: true,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("prepClient").value = "";
+      document.getElementById("prepOpenings").value = "";
+      persistAll();
+      showToast("تم تسجيل التحضير وتحويل الحالة لـ تم التنفيذ");
+    }
+
+    function toggleExecuted(id) {
+      const target = records.find((r) => r.id === id);
+      if (!target) return;
+      target.executed = !target.executed;
+      persistAll();
+      showToast(target.executed ? "تم التحويل لـ تم التنفيذ" : "تم التحويل لـ لم يُنفذ");
+    }
+
+    function deleteRecord(id) {
+      records = records.filter((r) => r.id !== id);
+      persistAll();
+      showToast("تم حذف السجل");
+    }
+
+    function updateDatalist() {
+      const dl = document.getElementById("clientsDatalist");
+      const seen = new Set();
+      const names = [];
+      records.forEach((r) => {
+        const clean = normalizeName(r.clientName);
+        const key = clean.toLowerCase();
+        if (clean && !seen.has(key)) {
+          seen.add(key);
+          names.push(clean);
+        }
+      });
+      dl.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderClientsList() {
+      const q = normalizeName(document.getElementById("searchInput").value).toLowerCase();
+      const filter = document.getElementById("statusFilter").value;
+      const listEl = document.getElementById("clientsList");
+      const badgeEl = document.getElementById("clientsCountBadge");
+
+      const filtered = records.filter((r) => {
+        const matchesName = !q || normalizeName(r.clientName).toLowerCase().includes(q);
+        const matchesStatus =
+          filter === "all" ||
+          (filter === "executed" && !!r.executed) ||
+          (filter === "pending" && !r.executed);
+        return matchesName && matchesStatus;
+      });
+
+      badgeEl.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-flower">🌸</div>
+            <div>مفيش مقايسات مسجلة هنا لسه</div>
+            <div style="font-size:0.82rem;margin-top:4px">ابدئي بإضافة أول مقايسة من فوق وهتتحفظ فوراً</div>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((r) => {
+        const firstChar = escapeHtml(normalizeName(r.clientName).charAt(0) || "ع");
+        const typeLabel = r.type === "prep" ? "تحضير" : "مقايسة";
+        const isDone = !!r.executed;
+        return `
+          <div class="client-item">
+            <div class="client-info">
+              <div class="avatar">${firstChar}</div>
+              <div>
+                <div class="client-name">${escapeHtml(r.clientName)}</div>
+                <div class="client-meta">${typeLabel}: ${Number(r.openings) || 0} فتحات • ${escapeHtml(r.date || "")}</div>
+              </div>
+            </div>
+            <div class="client-actions">
+              <button type="button" class="status-btn ${isDone ? "is-done" : "is-pending"}" onclick="toggleExecuted('${r.id}')">
+                ${isDone ? "✓ تم التنفيذ" : "لم يُنفذ"}
+              </button>
+              <button type="button" class="btn-del" onclick="deleteRecord('${r.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDailyReport() {
+      const selectedDate = document.getElementById("dailyReportDate").value || getTodayStr();
+      const dayItems = records.filter((r) => r.date === selectedDate);
+
+      const dayQuotes = dayItems.filter((r) => r.type === "quote");
+      const dayPreps = dayItems.filter((r) => r.type === "prep");
+
+      const quoteOpenings = dayQuotes.reduce((acc, r) => acc + (Number(r.openings) || 0), 0);
+      const prepOpenings = dayPreps.reduce((acc, r) => acc + (Number(r.openings) || 0), 0);
+
+      document.getElementById("dailyQuotesCount").textContent = dayQuotes.length;
+      document.getElementById("dailyQuoteOpenings").textContent = quoteOpenings;
+      document.getElementById("dailyPrepsCount").textContent = dayPreps.length;
+      document.getElementById("dailyPrepOpenings").textContent = prepOpenings;
+
+      const wrap = document.getElementById("dailyReportTableWrap");
+      if (dayItems.length === 0) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:18px">مفيش تسجيلات في تاريخ ${escapeHtml(selectedDate)}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>العميل</th>
+              <th>النوع</th>
+              <th>عدد الفتحات</th>
+              <th>حالة التنفيذ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${dayItems.map((r) => `
+              <tr>
+                <td><strong>${escapeHtml(r.clientName)}</strong></td>
+                <td>${r.type === "prep" ? "تحضير" : "مقايسة"}</td>
+                <td>${Number(r.openings) || 0}</td>
+                <td>
+                  ${r.executed
+                    ? `<span class="pill-mini-done">✓ تم التنفيذ</span>`
+                    : `<span class="pill-mini-pending">لم يُنفذ</span>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderMonthlyReport() {
+      const selectedMonth = document.getElementById("monthlyReportMonth").value || getCurrentMonthStr();
+      const monthItems = records.filter((r) => String(r.date || "").startsWith(selectedMonth));
+
+      const monthQuotes = monthItems.filter((r) => r.type === "quote");
+      const executedItems = monthItems.filter((r) => !!r.executed);
+
+      const totalOpenings = monthItems.reduce((acc, r) => acc + (Number(r.openings) || 0), 0);
+      const executedOpenings = executedItems.reduce((acc, r) => acc + (Number(r.openings) || 0), 0);
+
+      document.getElementById("monthlyQuotesCount").textContent = monthQuotes.length;
+      document.getElementById("monthlyTotalOpenings").textContent = totalOpenings;
+      document.getElementById("monthlyExecutedCount").textContent = executedItems.length;
+      document.getElementById("monthlyExecutedOpenings").textContent = executedOpenings;
+
+      const wrap = document.getElementById("monthlyReportTableWrap");
+      if (monthItems.length === 0) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:18px">مفيش تسجيلات في شهر ${escapeHtml(selectedMonth)}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>العميل</th>
+              <th>التاريخ</th>
+              <th>النوع</th>
+              <th>عدد الفتحات</th>
+              <th>التنفيذ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${monthItems.map((r) => `
+              <tr>
+                <td><strong>${escapeHtml(r.clientName)}</strong></td>
+                <td>${escapeHtml(r.date || "")}</td>
+                <td>${r.type === "prep" ? "تحضير" : "مقايسة"}</td>
+                <td>${Number(r.openings) || 0}</td>
+                <td>
+                  ${r.executed
+                    ? `<span class="pill-mini-done">✓ تم التنفيذ</span>`
+                    : `<span class="pill-mini-pending">لم يُنفذ</span>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      updateDatalist();
+      renderClientsList();
+      renderDailyReport();
+      renderMonthlyReport();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `houda-tracker-backup-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تحميل النسخة الاحتياطية");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data)) {
+            records = data;
+            persistAll();
+            showToast("تم استرجاع النسخة الاحتياطية بنجاح");
+          } else {
+            showToast("ملف النسخة الاحتياطية غير صالح");
+          }
+        } catch (err) {
+          showToast("تعذر قراءة الملف");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    document.getElementById("quoteDate").value = getTodayStr();
+    document.getElementById("prepDate").value = getTodayStr();
+    document.getElementById("dailyReportDate").value = getTodayStr();
+    document.getElementById("monthlyReportMonth").value = getCurrentMonthStr();
+
+    loadLocal();
+    renderAll();
+    initFirebase();
+  </script>
+</body>
+</html>
