@@ -1,1104 +1,1112 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>مساحة عمل هدى | إدارة المقايسات والتحضيرات</title>
-    <!-- تحميل خط Tajawal و Cairo لجمال الخط العربي -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <!-- تحميل Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Tajawal', 'Cairo', 'sans-serif'],
-                        heading: ['Cairo', 'sans-serif'],
-                    },
-                    colors: {
-                        blush: {
-                            50: '#fff5f7',
-                            100: '#ffe4e9',
-                            200: '#fecdd7',
-                            300: '#fda4b8',
-                            400: '#fb7192',
-                            500: '#f43f6c',
-                            600: '#e11d52',
-                        },
-                        lavender: {
-                            50: '#faf7ff',
-                            100: '#f3ebff',
-                            200: '#e9d8fd',
-                            300: '#d6bcfa',
-                            500: '#9f7aea',
-                            600: '#805ad5',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظّم مقاولات وتحضيرات هدى</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(155deg, #fff5f9 0%, #f6efff 52%, #fef9fb 100%);
+      --card-bg: rgba(255, 255, 255, 0.9);
+      --card-border: #f3d9e6;
+      --ink: #35273b;
+      --muted: #7e6a88;
+      --pink: #e56b9d;
+      --pink-dark: #c94d80;
+      --pink-soft: #ffe7f1;
+      --lavender: #9b7ede;
+      --lavender-soft: #f0e9ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --green-border: #86efac;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
+      --shadow: 0 12px 32px rgba(168, 99, 146, 0.1);
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Cairo", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--ink);
+      padding: 20px 14px 48px;
+    }
+
+    .app {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0 0 4px;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #4c2a54;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--lavender-soft);
+      color: #5d3fb8;
+      border: 1px solid #ddd0ff;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--lavender);
+    }
+
+    .status-pill.online {
+      background: var(--green-soft);
+      color: #15803d;
+      border-color: var(--green-border);
+    }
+
+    .status-pill.online .status-dot {
+      background: var(--green);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: "Cairo", sans-serif;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: #5a3e66;
+      border: 1px solid #ead4e2;
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .btn-ghost:hover {
+      background: #fff7fb;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .grid-2 .card {
+      margin-bottom: 0;
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: #4b2852;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .form-row .field {
+      margin-bottom: 0;
+    }
+
+    label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #53365a;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #edd6e5;
+      background: #fff;
+      color: var(--ink);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(229, 107, 157, 0.14);
+    }
+
+    .exec-toggle-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .exec-choice {
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      border: 1.5px solid #e6d2e0;
+      background: #fff;
+      color: #6d5876;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .exec-choice.active-not {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+
+    .exec-choice.active-done {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+      box-shadow: 0 6px 16px rgba(22, 163, 74, 0.25);
+    }
+
+    .btn-pink {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--pink), #d85b92);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(229, 107, 157, 0.28);
+    }
+
+    .btn-pink:hover {
+      background: linear-gradient(135deg, var(--pink-dark), #c74780);
+    }
+
+    .btn-green {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #fff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge-count {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 700px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .stat-box {
+      background: #fff9fc;
+      border: 1px solid #f4dce9;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+
+    .stat-box.done-box {
+      background: #f2fdf5;
+      border-color: #bbf7d0;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #4a2652;
+      margin-top: 2px;
+    }
+
+    .stat-box.done-box .stat-val {
+      color: var(--green);
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .filters-bar input {
+      flex: 1 1 220px;
+    }
+
+    .filters-bar select {
+      flex: 0 1 180px;
+    }
+
+    .client-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .client-item {
+      background: #fff;
+      border: 1px solid #f3dce9;
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .client-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--lavender-soft);
+      color: #6945c9;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .client-name {
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: #3d2244;
+    }
+
+    .client-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .client-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-btn.is-done {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.25);
+    }
+
+    .status-btn.is-pending {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+
+    .btn-del {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 30px 16px;
+      border: 1.5px dashed #f0d3e3;
+      border-radius: 18px;
+      background: #fffbfd;
+      color: var(--muted);
+    }
+
+    .empty-flower {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .report-table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: right;
+      border-bottom: 1px solid #f5e2ed;
+    }
+
+    th {
+      color: #5a3863;
+      font-weight: 800;
+      background: #fff8fc;
+    }
+
+    .pill-mini-done {
+      background: var(--green-soft);
+      color: #15803d;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .pill-mini-pending {
+      background: var(--amber-soft);
+      color: var(--amber);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #3d2144;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
 </head>
-<body class="bg-gradient-to-br from-blush-50 via-white to-lavender-50 min-h-screen text-slate-700 font-sans selection:bg-blush-200 selection:text-blush-600 pb-12">
-
-    <!-- رسالة تنبيه لطيفة (Toast Notification) -->
-    <div id="toast" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 transform transition-all duration-300 opacity-0 -translate-y-4 pointer-events-none">
-        <div class="bg-white/95 backdrop-blur-md border border-blush-200 shadow-xl shadow-blush-200/40 rounded-2xl px-5 py-3 flex items-center gap-3">
-            <span id="toast-icon" class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold">✓</span>
-            <p id="toast-message" class="text-sm font-bold text-slate-700">تم الحفظ بنجاح</p>
-        </div>
-    </div>
-
-    <!-- الهيدر الترحيبي الناعم -->
-    <header class="max-w-5xl mx-auto pt-6 px-4 sm:px-6">
-        <div class="bg-white/80 backdrop-blur-md border border-blush-100 rounded-3xl p-5 sm:p-7 shadow-sm shadow-blush-100/60 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-4 text-center sm:text-right">
-                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blush-400 to-lavender-500 flex items-center justify-center text-white shadow-md shadow-blush-200 shrink-0">
-                    <!-- أيقونة فراشة/تألق -->
-                    <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"/>
-                    </svg>
-                </div>
-                <div>
-                    <h1 class="font-heading text-xl sm:text-2xl font-extrabold text-slate-800">
-                        أهلاً يا هدى ✨ يومك جميل ومليان إنجاز
-                    </h1>
-                    <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mt-1">
-                        <p id="today-date-label" class="text-sm text-slate-500 font-medium"></p>
-                        <!-- مؤشر حالة الحفظ والمزامنة -->
-                        <span id="cloud-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition-all">
-                            <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                            <span id="cloud-status-text">محفوظ على الجهاز ✓</span>
-                        </span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- أزرار سريعة للنسخ الاحتياطي -->
-            <div class="flex items-center gap-2">
-                <button onclick="exportBackup()" title="حفظ نسخة احتياطية" class="px-3.5 py-2 rounded-2xl bg-lavender-50 hover:bg-lavender-100 text-lavender-600 text-xs font-bold transition flex items-center gap-1.5 border border-lavender-200/70">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                    <span>حفظ نسخة</span>
-                </button>
-                <label title="استرجاع نسخة" class="cursor-pointer px-3.5 py-2 rounded-2xl bg-blush-50 hover:bg-blush-100 text-blush-600 text-xs font-bold transition flex items-center gap-1.5 border border-blush-200/70">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                    <span>استرجاع</span>
-                    <input type="file" id="import-file" accept=".json" class="hidden" onchange="importBackup(event)">
-                </label>
-            </div>
-        </div>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>منظّم مقاولات وتحضيرات هدى</h1>
+        <p>متابعة المقايسات والتحضيرات وحالة التنفيذ والتقارير اليومية والشهرية</p>
+      </div>
+      <div id="cloudStatus" class="status-pill">
+        <span class="status-dot"></span>
+        <span id="cloudStatusText">جاري الاتصال بالسحابة...</span>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-ghost" onclick="exportBackup()">نسخة احتياطية</button>
+        <button type="button" class="btn-ghost" onclick="document.getElementById('importFile').click()">استرجاع ملف</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      </div>
     </header>
 
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 mt-6 space-y-6">
-
-        <!-- شريط التنقل بين الأقسام الرئيسية -->
-        <nav class="bg-white/80 backdrop-blur-md p-1.5 rounded-2xl border border-blush-100 shadow-sm flex gap-1.5">
-            <button onclick="switchTab('workspace')" id="tab-workspace" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all bg-gradient-to-l from-blush-500 to-blush-400 text-white shadow-sm">
-                🌸 التسجيل والمتابعة
+    <div class="grid-2">
+      <!-- إضافة مقايسة -->
+      <section class="card">
+        <h2 class="card-title">إضافة مقايسة جديدة</h2>
+        <p class="card-sub">سجّلي اسم العميل وعدد الفتحات وحددي حالة التنفيذ مباشرة</p>
+        <form id="quoteForm" onsubmit="handleAddQuote(event)">
+          <div class="field">
+            <label for="quoteClient">اسم العميل</label>
+            <input type="text" id="quoteClient" placeholder="مثال: محمود احمد" required />
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="quoteOpenings">عدد الفتحات</label>
+              <input type="number" id="quoteOpenings" min="1" placeholder="مثال: 6" required />
+            </div>
+            <div class="field">
+              <label for="quoteDate">تاريخ المقايسة</label>
+              <input type="date" id="quoteDate" required />
+            </div>
+          </div>
+          <div class="field" style="margin-top: 12px; margin-bottom: 6px;">
+            <label>حالة التنفيذ</label>
+          </div>
+          <div class="exec-toggle-group">
+            <button type="button" id="choicePending" class="exec-choice active-not" onclick="setNewQuoteExecuted(false)">
+              لم يُنفذ
             </button>
-            <button onclick="switchTab('daily')" id="tab-daily" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-blush-50">
-                ☀️ تقرير النهاردة
+            <button type="button" id="choiceExecuted" class="exec-choice" onclick="setNewQuoteExecuted(true)">
+              ✓ تم التنفيذ
             </button>
-            <button onclick="switchTab('monthly')" id="tab-monthly" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-blush-50">
-                📅 التقرير الشهري
-            </button>
-        </nav>
+          </div>
+          <button type="submit" class="btn-pink">+ إضافة المقايسة</button>
+        </form>
+      </section>
 
-        <!-- ==================== القسم الأول: التسجيل والمتابعة ==================== -->
-        <section id="view-workspace" class="space-y-6">
-
-            <!-- بطاقتين جنب بعض: تسجيل مقايسة + تسجيل تحضير -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                <!-- 1. كارت تسجيل مقايسة جديدة -->
-                <div class="bg-white rounded-3xl p-6 border border-blush-100 shadow-sm shadow-blush-100/50 relative overflow-hidden">
-                    <div class="absolute top-0 left-0 w-24 h-24 bg-blush-50 rounded-br-full -z-0"></div>
-                    <div class="relative z-10">
-                        <div class="flex items-center gap-2.5 mb-4">
-                            <span class="w-9 h-9 rounded-xl bg-blush-100 text-blush-600 flex items-center justify-center font-bold text-lg">📐</span>
-                            <div>
-                                <h2 class="font-heading text-lg font-bold text-slate-800">تسجيل مقايسة جديدة</h2>
-                                <p class="text-xs text-slate-400">سجّلي اسم العميل وعدد الفتحات</p>
-                            </div>
-                        </div>
-
-                        <form id="measurement-form" onsubmit="handleAddMeasurement(event)" class="space-y-3.5">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل</label>
-                                <input type="text" id="m-client-name" required placeholder="مثال: أ. محمود أحمد"
-                                    class="w-full px-4 py-2.5 rounded-2xl bg-blush-50/50 border border-blush-200/80 focus:border-blush-400 focus:bg-white focus:outline-none text-sm transition">
-                            </div>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">عدد الفتحات</label>
-                                    <input type="number" id="m-openings" required min="1" placeholder="مثال: 6"
-                                        class="w-full px-4 py-2.5 rounded-2xl bg-blush-50/50 border border-blush-200/80 focus:border-blush-400 focus:bg-white focus:outline-none text-sm transition">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">التاريخ</label>
-                                    <input type="date" id="m-date" required
-                                        class="w-full px-3 py-2.5 rounded-2xl bg-blush-50/50 border border-blush-200/80 focus:border-blush-400 focus:bg-white focus:outline-none text-xs font-bold text-slate-600 transition">
-                                </div>
-                            </div>
-                            <!-- زر اختيار حالة التنفيذ مباشرة أثناء إضافة المقايسة -->
-                            <div class="pt-0.5">
-                                <label class="block text-xs font-bold text-slate-600 mb-1.5">حالة التنفيذ</label>
-                                <input type="hidden" id="m-executed-value" value="false">
-                                <div class="grid grid-cols-2 gap-2">
-                                    <button type="button" id="m-status-pending-btn" onclick="setNewMeasurementStatus(false)"
-                                        class="py-2 px-3 rounded-2xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 bg-amber-50 text-amber-700 border-amber-300 shadow-xs">
-                                        <span>⏳</span>
-                                        <span>لم يُنفذ</span>
-                                    </button>
-                                    <button type="button" id="m-status-executed-btn" onclick="setNewMeasurementStatus(true)"
-                                        class="py-2 px-3 rounded-2xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 bg-slate-50 text-slate-500 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200">
-                                        <span>✓</span>
-                                        <span>تم التنفيذ</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <button type="submit"
-                                class="w-full py-3 rounded-2xl bg-gradient-to-l from-blush-500 to-blush-400 hover:from-blush-600 hover:to-blush-500 text-white font-bold text-sm shadow-md shadow-blush-200 transition transform active:scale-[0.99]">
-                                + إضافة المقايسة
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
-                <!-- 2. كارت تسجيل تحضير -->
-                <div class="bg-white rounded-3xl p-6 border border-lavender-200/80 shadow-sm shadow-lavender-100/50 relative overflow-hidden">
-                    <div class="absolute top-0 left-0 w-24 h-24 bg-lavender-50 rounded-br-full -z-0"></div>
-                    <div class="relative z-10">
-                        <div class="flex items-center gap-2.5 mb-4">
-                            <span class="w-9 h-9 rounded-xl bg-lavender-100 text-lavender-600 flex items-center justify-center font-bold text-lg">✨</span>
-                            <div>
-                                <h2 class="font-heading text-lg font-bold text-slate-800">تسجيل تحضير</h2>
-                                <p class="text-xs text-slate-400">بيحوّل حالة العميل تلقائياً لـ <span class="text-emerald-600 font-bold">تم التنفيذ</span></p>
-                            </div>
-                        </div>
-
-                        <form id="prep-form" onsubmit="handleAddPrep(event)" class="space-y-3.5">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل (اختاري من القائمة أو اكتبيه)</label>
-                                <input type="text" id="p-client-name" list="clients-datalist" required placeholder="اختاري العميل أو اكتبي اسمه..." oninput="autoFillClientOpenings(this.value)"
-                                    class="w-full px-4 py-2.5 rounded-2xl bg-lavender-50/50 border border-lavender-200 focus:border-lavender-500 focus:bg-white focus:outline-none text-sm transition">
-                                <datalist id="clients-datalist"></datalist>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">عدد فتحات التحضير</label>
-                                    <input type="number" id="p-openings" required min="1" placeholder="عدد الفتحات"
-                                        class="w-full px-4 py-2.5 rounded-2xl bg-lavender-50/50 border border-lavender-200 focus:border-lavender-500 focus:bg-white focus:outline-none text-sm transition">
-                                </div>
-                                <div>
-                                    <label class="block text-xs font-bold text-slate-600 mb-1">تاريخ التحضير</label>
-                                    <input type="date" id="p-date" required
-                                        class="w-full px-3 py-2.5 rounded-2xl bg-lavender-50/50 border border-lavender-200 focus:border-lavender-500 focus:bg-white focus:outline-none text-xs font-bold text-slate-600 transition">
-                                </div>
-                            </div>
-                            <button type="submit"
-                                class="w-full py-3 rounded-2xl bg-gradient-to-l from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-sm shadow-md shadow-emerald-200 transition transform active:scale-[0.99]">
-                                ✓ تسجيل تحضير وتأكيد التنفيذ
-                            </button>
-                        </form>
-                    </div>
-                </div>
-
+      <!-- تسجيل تحضير -->
+      <section class="card">
+        <h2 class="card-title">تسجيل تحضير</h2>
+        <p class="card-sub">بيحوّل حالة العميل تلقائياً لـ "تم التنفيذ" باللون الأخضر</p>
+        <form id="prepForm" onsubmit="handleAddPrep(event)">
+          <div class="field">
+            <label for="prepClient">اسم العميل (اختاري من القائمة أو اكتبيه)</label>
+            <input type="text" id="prepClient" list="clientsDatalist" placeholder="اختاري العميل أو اكتبي اسمه..." required />
+            <datalist id="clientsDatalist"></datalist>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="prepOpenings">عدد فتحات التحضير</label>
+              <input type="number" id="prepOpenings" min="1" placeholder="عدد الفتحات" required />
             </div>
-
-            <!-- قائمة / جدول العملاء والمقايسات -->
-            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-blush-100 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-                    <div>
-                        <h3 class="font-heading text-lg font-bold text-slate-800 flex items-center gap-2">
-                            <span>📋 سجل العملاء والمقايسات</span>
-                            <span id="total-count-badge" class="text-xs bg-blush-100 text-blush-600 px-2.5 py-0.5 rounded-full font-bold">0</span>
-                        </h3>
-                        <p class="text-xs text-slate-400 mt-0.5">تقدري تضغطي على حالة العميل لتغييرها بسرعة — متزامن لحظياً</p>
-                    </div>
-
-                    <!-- بحث وفلتر سريع -->
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="search-input" oninput="renderRecordsTable()" placeholder="🔍 ابحثي باسم العميل..."
-                            class="px-3.5 py-2 rounded-2xl bg-slate-50 border border-slate-200 focus:border-blush-400 focus:bg-white focus:outline-none text-xs w-44 sm:w-52">
-                        <select id="status-filter" onchange="renderRecordsTable()"
-                            class="px-3 py-2 rounded-2xl bg-slate-50 border border-slate-200 focus:border-blush-400 focus:outline-none text-xs font-bold text-slate-600">
-                            <option value="all">الكل</option>
-                            <option value="executed">تم التنفيذ فقط ✅</option>
-                            <option value="pending">قيد الانتظار ⏳</option>
-                        </select>
-                    </div>
-                </div>
-
-                <!-- عرض القائمة -->
-                <div id="records-container" class="space-y-2.5">
-                    <!-- يتم تعبئتها بالجافاسكربت -->
-                </div>
+            <div class="field">
+              <label for="prepDate">تاريخ التحضير</label>
+              <input type="date" id="prepDate" required />
             </div>
-        </section>
-
-        <!-- ==================== القسم الثاني: التقرير اليومي (النهاردة) ==================== -->
-        <section id="view-daily" class="hidden space-y-6">
-            <div class="bg-white rounded-3xl p-6 border border-blush-100 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-blush-100">
-                    <div>
-                        <span class="text-xs font-bold text-blush-500 bg-blush-50 px-3 py-1 rounded-full">ملخص اليوم</span>
-                        <h2 class="font-heading text-xl font-extrabold text-slate-800 mt-2">إنجازك النهاردة يا هدى 🌟</h2>
-                        <p id="daily-report-date" class="text-xs text-slate-400 mt-0.5"></p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-bold text-slate-500">اختاري يوم:</label>
-                        <input type="date" id="daily-date-picker" onchange="renderDailyReport()"
-                            class="px-3.5 py-2 rounded-2xl bg-blush-50/70 border border-blush-200 text-xs font-bold text-slate-700 focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- إحصائيات اليوم -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 my-6">
-                    <div class="bg-blush-50/70 border border-blush-100 rounded-2xl p-4 text-center">
-                        <p class="text-xs font-bold text-blush-600">مقايسات اليوم</p>
-                        <p id="d-stat-measurements" class="font-heading text-2xl font-extrabold text-slate-800 mt-1">0</p>
-                    </div>
-                    <div class="bg-lavender-50/70 border border-lavender-100 rounded-2xl p-4 text-center">
-                        <p class="text-xs font-bold text-lavender-600">إجمالي الفتحات</p>
-                        <p id="d-stat-openings" class="font-heading text-2xl font-extrabold text-slate-800 mt-1">0</p>
-                    </div>
-                    <div class="bg-emerald-50/80 border border-emerald-200/70 rounded-2xl p-4 text-center">
-                        <p class="text-xs font-bold text-emerald-700">اتنفذ النهاردة</p>
-                        <p id="d-stat-executed" class="font-heading text-2xl font-extrabold text-emerald-600 mt-1">0</p>
-                    </div>
-                    <div class="bg-teal-50/70 border border-teal-100 rounded-2xl p-4 text-center">
-                        <p class="text-xs font-bold text-teal-700">فتحات التحضير</p>
-                        <p id="d-stat-prep-openings" class="font-heading text-2xl font-extrabold text-teal-600 mt-1">0</p>
-                    </div>
-                </div>
-
-                <!-- قائمة عملاء اليوم -->
-                <div>
-                    <h3 class="font-heading text-base font-bold text-slate-700 mb-3">عملاء النهاردة وتفاصيلهم:</h3>
-                    <div id="daily-clients-list" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== القسم الثالث: التقرير الشهري ==================== -->
-        <section id="view-monthly" class="hidden space-y-6">
-            <div class="bg-white rounded-3xl p-6 border border-lavender-200/70 shadow-sm">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-lavender-100">
-                    <div>
-                        <span class="text-xs font-bold text-lavender-600 bg-lavender-50 px-3 py-1 rounded-full">إحصائيات الشهر</span>
-                        <h2 class="font-heading text-xl font-extrabold text-slate-800 mt-2">تقرير المقايسات والتنفيذ الشهري 📊</h2>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <label class="text-xs font-bold text-slate-500">الشهر:</label>
-                        <input type="month" id="monthly-picker" onchange="renderMonthlyReport()"
-                            class="px-3.5 py-2 rounded-2xl bg-lavender-50/70 border border-lavender-200 text-xs font-bold text-slate-700 focus:outline-none">
-                    </div>
-                </div>
-
-                <!-- بطاقات ملخص الشهر -->
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-6">
-                    <!-- إجمالي المقايسات -->
-                    <div class="bg-gradient-to-br from-blush-50 to-white border border-blush-100 rounded-2xl p-5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-blush-600">إجمالي مقايسات الشهر</span>
-                            <span class="text-lg">📐</span>
-                        </div>
-                        <div class="mt-2 flex items-baseline gap-2">
-                            <span id="m-stat-total" class="font-heading text-3xl font-extrabold text-slate-800">0</span>
-                            <span class="text-xs text-slate-500 font-bold">مقايسة</span>
-                        </div>
-                        <p class="text-xs text-slate-500 mt-1">بإجمالي <strong id="m-stat-total-openings" class="text-blush-600">0</strong> فتحة</p>
-                    </div>
-
-                    <!-- اللي اتنفذ -->
-                    <div class="bg-gradient-to-br from-emerald-50 to-white border border-emerald-200/80 rounded-2xl p-5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-emerald-700">اتنفذ منها (تحضير)</span>
-                            <span class="text-lg">✅</span>
-                        </div>
-                        <div class="mt-2 flex items-baseline gap-2">
-                            <span id="m-stat-executed" class="font-heading text-3xl font-extrabold text-emerald-600">0</span>
-                            <span class="text-xs text-emerald-700 font-bold">مقايسة منفذة</span>
-                        </div>
-                        <p class="text-xs text-emerald-700/80 mt-1">بإجمالي <strong id="m-stat-exec-openings" class="text-emerald-700">0</strong> فتحة متحضرة</p>
-                    </div>
-
-                    <!-- نسبة الإنجاز والمتبقي -->
-                    <div class="bg-gradient-to-br from-lavender-50 to-white border border-lavender-200/80 rounded-2xl p-5">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-lavender-600">نسبة التنفيذ</span>
-                            <span class="text-lg">✨</span>
-                        </div>
-                        <div class="mt-2 flex items-baseline gap-2">
-                            <span id="m-stat-rate" class="font-heading text-3xl font-extrabold text-lavender-600">0%</span>
-                            <span id="m-stat-pending-text" class="text-xs text-slate-500 font-bold">(متبقي 0)</span>
-                        </div>
-                        <!-- شريط التقدم -->
-                        <div class="w-full bg-lavender-100 h-2 rounded-full mt-2.5 overflow-hidden">
-                            <div id="m-progress-bar" class="bg-gradient-to-l from-emerald-500 to-lavender-500 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- تفاصيل عملاء الشهر -->
-                <div>
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                        <h3 class="font-heading text-base font-bold text-slate-700">تفاصيل عملاء الشهر:</h3>
-                        <div class="flex gap-1.5">
-                            <button onclick="setMonthlyFilter('all')" id="mf-all" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-white">الكل</button>
-                            <button onclick="setMonthlyFilter('executed')" id="mf-executed" class="px-3 py-1 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100">تم التنفيذ ✅</button>
-                            <button onclick="setMonthlyFilter('pending')" id="mf-pending" class="px-3 py-1 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 hover:bg-amber-100">لم ينفذ ⏳</button>
-                        </div>
-                    </div>
-                    <div id="monthly-clients-list" class="space-y-2.5"></div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- نافذة تعديل بسيطة (Modal) -->
-    <div id="edit-modal" class="fixed inset-0 bg-slate-900/30 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-md w-full p-6 border border-blush-100 shadow-2xl">
-            <h3 class="font-heading text-lg font-bold text-slate-800 mb-4">تعديل بيانات العميل ✏️</h3>
-            <form onsubmit="saveEdit(event)" class="space-y-3.5">
-                <input type="hidden" id="edit-id">
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">اسم العميل</label>
-                    <input type="text" id="edit-name" required class="w-full px-4 py-2.5 rounded-2xl bg-blush-50/50 border border-blush-200 focus:outline-none text-sm">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">فتحات المقايسة</label>
-                        <input type="number" id="edit-m-openings" required min="1" class="w-full px-4 py-2.5 rounded-2xl bg-blush-50/50 border border-blush-200 focus:outline-none text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">فتحات التحضير</label>
-                        <input type="number" id="edit-p-openings" min="0" class="w-full px-4 py-2.5 rounded-2xl bg-emerald-50/50 border border-emerald-200 focus:outline-none text-sm">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">حالة التنفيذ</label>
-                    <select id="edit-status" class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-bold">
-                        <option value="false">قيد الانتظار (لم يتم التنفيذ)</option>
-                        <option value="true">تم التنفيذ ✅</option>
-                    </select>
-                </div>
-                <div class="flex gap-2 pt-2">
-                    <button type="submit" class="flex-1 py-2.5 rounded-2xl bg-blush-500 hover:bg-blush-600 text-white font-bold text-sm">حفظ التعديل</button>
-                    <button type="button" onclick="closeEditModal()" class="px-5 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">إلغاء</button>
-                </div>
-            </form>
-        </div>
+          </div>
+          <button type="submit" class="btn-green" style="margin-top: 12px;">✓ تسجيل تحضير وتأكيد التنفيذ</button>
+        </form>
+      </section>
     </div>
 
-    <!-- تحميل Firebase Compat SDK لضمان العمل الفوري في كل المتصفحات وبيئات المعاينة بدون مشاكل Modules -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <!-- سجل العملاء والمقايسات -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="card-title">
+            سجل العملاء والمقايسات
+            <span id="clientsCountBadge" class="badge-count">0</span>
+          </h2>
+          <p class="card-sub" style="margin-bottom:0">تقدري تضغطي على حالة العميل لتغييرها بسرعة - متزامن لحظياً</p>
+        </div>
+      </div>
 
-    <script>
-        // إعدادات مشروع Firebase الخاص بهدى
-        const firebaseConfig = {
-            apiKey: "AIzaSyAKkqEkEJndyWG76GVBbaj1pdCPkxuTi_8",
-            authDomain: "houda-tracker.firebaseapp.com",
-            databaseURL: "https://houda-tracker-default-rtdb.firebaseio.com",
-            projectId: "houda-tracker",
-            storageBucket: "houda-tracker.firebasestorage.app",
-            messagingSenderId: "976928418688",
-            appId: "1:976928418688:web:3bd56a266470b3b1d7e3a5"
-        };
+      <div class="filters-bar">
+        <input type="search" id="searchInput" placeholder="ابحثي باسم العميل..." oninput="renderAll()" />
+        <select id="statusFilter" onchange="renderAll()">
+          <option value="all">الكل</option>
+          <option value="executed">تم التنفيذ</option>
+          <option value="pending">لم يُنفذ</option>
+        </select>
+      </div>
 
-        // مفاتيح التخزين المحلي الأساسية (المحرك الرئيسي الفوري)
-        const STORAGE_KEY = 'houda_measurements_v2';
-        const LEGACY_STORAGE_KEY = 'houda_measurements_data_v1';
-        const PREPS_STORAGE_KEY = 'houda_preparations_v2';
+      <div id="clientsList" class="client-list"></div>
+    </section>
 
-        let records = [];
-        let preparationsLog = [];
-        let monthlyFilterStatus = 'all';
-        let db = null;
-        let measurementsRef = null;
-        let firebaseReady = false;
+    <!-- التقرير اليومي -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="card-title">التقرير اليومي</h2>
+          <p class="card-sub" style="margin-bottom:0">ملخص المقايسات والتحضيرات والفتحات لليوم المحدد</p>
+        </div>
+        <div style="width: 190px;">
+          <input type="date" id="dailyReportDate" onchange="renderDailyReport()" />
+        </div>
+      </div>
 
-        // ==================== الدوال المساعدة للتواريخ والتنبيهات ====================
-        function getTodayStr() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">مقايسات اليوم</div>
+          <div id="dailyQuotesCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">فتحات المقايسات</div>
+          <div id="dailyQuoteOpenings" class="stat-val">0</div>
+        </div>
+        <div class="stat-box done-box">
+          <div class="stat-label">تحضيرات اليوم (منفّذ)</div>
+          <div id="dailyPrepsCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-box done-box">
+          <div class="stat-label">فتحات التحضير</div>
+          <div id="dailyPrepOpenings" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <div id="dailyReportTableWrap" class="report-table-wrap"></div>
+    </section>
+
+    <!-- التقرير الشهري -->
+    <section class="card">
+      <div class="section-header">
+        <div>
+          <h2 class="card-title">التقرير الشهري</h2>
+          <p class="card-sub" style="margin-bottom:0">كم مقايسة وفتحة اتعملت في الشهر وكم اتنفذ منها بالعملاء</p>
+        </div>
+        <div style="width: 190px;">
+          <input type="month" id="monthlyReportMonth" onchange="renderMonthlyReport()" />
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">مقايسات الشهر</div>
+          <div id="monthlyQuotesCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">إجمالي فتحات الشهر</div>
+          <div id="monthlyTotalOpenings" class="stat-val">0</div>
+        </div>
+        <div class="stat-box done-box">
+          <div class="stat-label">تم تنفيذه (عملاء)</div>
+          <div id="monthlyExecutedCount" class="stat-val">0</div>
+        </div>
+        <div class="stat-box done-box">
+          <div class="stat-label">فتحات تم تنفيذها</div>
+          <div id="monthlyExecutedOpenings" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <div id="monthlyReportTableWrap" class="report-table-wrap"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAKkqEkEndyWG76GVBbaj1pdCPkxuTi_8",
+      authDomain: "houda-tracker.firebaseapp.com",
+      databaseURL: "https://houda-tracker-default-rtdb.firebaseio.com",
+      projectId: "houda-tracker",
+      storageBucket: "houda-tracker.firebasestorage.app",
+      messagingSenderId: "976928418688",
+      appId: "1:976928418688:web:3bd56a266470b3b1d7e3a5"
+    };
+
+    const STORAGE_KEY = "houda_tracker_records_v1";
+    const CLOUD_PATH = "houdaPersonalTracker/records";
+
+    let records = [];
+    let newQuoteExecuted = false;
+    let dbRef = null;
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthStr() {
+      return getTodayStr().slice(0, 7);
+    }
+
+    function normalizeName(name) {
+      return String(name || "").trim().replace(/\s+/g, " ");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    function setCloudStatus(online, text) {
+      const pill = document.getElementById("cloudStatus");
+      const label = document.getElementById("cloudStatusText");
+      pill.classList.toggle("online", !!online);
+      label.textContent = text;
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        records = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        records = [];
+      }
+    }
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+
+    function syncCloud() {
+      if (!dbRef) return;
+      dbRef.set(records).then(() => {
+        setCloudStatus(true, "متصل ومزامن لحظياً");
+      }).catch(() => {
+        setCloudStatus(false, "محفوظ محلياً (بانتظار السحابة)");
+      });
+    }
+
+    function persistAll() {
+      saveLocal();
+      renderAll();
+      syncCloud();
+    }
+
+    function initFirebase() {
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
         }
+        const db = firebase.database();
+        dbRef = db.ref(CLOUD_PATH);
 
-        function formatArabicDate(dateStr) {
-            if (!dateStr) return '';
-            try {
-                const [y, m, d] = dateStr.split('-').map(Number);
-                const dateObj = new Date(y, m - 1, d);
-                return dateObj.toLocaleDateString('ar-EG', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                });
-            } catch (e) {
-                return dateStr;
-            }
+        dbRef.on("value", (snapshot) => {
+          const val = snapshot.val();
+          if (Array.isArray(val)) {
+            records = val;
+            saveLocal();
+            renderAll();
+            setCloudStatus(true, "متصل ومزامن لحظياً");
+          } else if (val === null && records.length > 0) {
+            syncCloud();
+          } else {
+            setCloudStatus(true, "متصل ومزامن لحظياً");
+          }
+        }, () => {
+          setCloudStatus(false, "محفوظ محلياً (تحققي من القواعد)");
+        });
+      } catch (e) {
+        setCloudStatus(false, "محفوظ محلياً");
+      }
+    }
+
+    function setNewQuoteExecuted(val) {
+      newQuoteExecuted = !!val;
+      const btnPending = document.getElementById("choicePending");
+      const btnExec = document.getElementById("choiceExecuted");
+      btnPending.className = "exec-choice" + (!newQuoteExecuted ? " active-not" : "");
+      btnExec.className = "exec-choice" + (newQuoteExecuted ? " active-done" : "");
+    }
+
+    function handleAddQuote(e) {
+      e.preventDefault();
+      const clientName = normalizeName(document.getElementById("quoteClient").value);
+      const openings = parseInt(document.getElementById("quoteOpenings").value, 10);
+      const date = document.getElementById("quoteDate").value || getTodayStr();
+
+      if (!clientName || !openings || openings < 1) return;
+
+      records.unshift({
+        id: "q_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type: "quote",
+        clientName,
+        openings,
+        date,
+        executed: newQuoteExecuted,
+        createdAt: Date.now()
+      });
+
+      document.getElementById("quoteClient").value = "";
+      document.getElementById("quoteOpenings").value = "";
+      setNewQuoteExecuted(false);
+      persistAll();
+      showToast("تمت إضافة المقايسة بنجاح");
+    }
+
+    function handleAddPrep(e) {
+      e.preventDefault();
+      const clientName = normalizeName(document.getElementById("prepClient").value);
+      const openings = parseInt(document.getElementById("prepOpenings").value, 10);
+      const date = document.getElementById("prepDate").value || getTodayStr();
+
+      if (!clientName || !openings || openings < 1) return;
+
+      const lowerTarget = clientName.toLowerCase();
+      records.forEach((item) => {
+        if (item.type === "quote" && normalizeName(item.clientName).toLowerCase() === lowerTarget) {
+          item.executed = true;
         }
+      });
 
-        let toastTimer = null;
-        function showToast(message, type = 'success') {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toast-icon');
-            const msg = document.getElementById('toast-message');
+      records.unshift({
+        id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        type: "prep",
+        clientName,
+        openings,
+        date,
+        executed: true,
+        createdAt: Date.now()
+      });
 
-            msg.textContent = message;
-            if (type === 'error') {
-                icon.className = 'w-7 h-7 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-sm font-bold';
-                icon.textContent = '!';
-            } else if (type === 'info') {
-                icon.className = 'w-7 h-7 rounded-full bg-lavender-100 text-lavender-600 flex items-center justify-center text-sm font-bold';
-                icon.textContent = '✦';
-            } else {
-                icon.className = 'w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-sm font-bold';
-                icon.textContent = '✓';
-            }
+      document.getElementById("prepClient").value = "";
+      document.getElementById("prepOpenings").value = "";
+      persistAll();
+      showToast("تم تسجيل التحضير وتحويل الحالة لـ تم التنفيذ");
+    }
 
-            toast.classList.remove('opacity-0', '-translate-y-4');
-            toast.classList.add('opacity-100', 'translate-y-0');
+    function toggleExecuted(id) {
+      const target = records.find((r) => r.id === id);
+      if (!target) return;
+      target.executed = !target.executed;
+      persistAll();
+      showToast(target.executed ? "تم التحويل لـ تم التنفيذ" : "تم التحويل لـ لم يُنفذ");
+    }
 
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', '-translate-y-4');
-                toast.classList.remove('opacity-100', 'translate-y-0');
-            }, 2800);
+    function deleteRecord(id) {
+      records = records.filter((r) => r.id !== id);
+      persistAll();
+      showToast("تم حذف السجل");
+    }
+
+    function updateDatalist() {
+      const dl = document.getElementById("clientsDatalist");
+      const seen = new Set();
+      const names = [];
+      records.forEach((r) => {
+        const clean = normalizeName(r.clientName);
+        const key = clean.toLowerCase();
+        if (clean && !seen.has(key)) {
+          seen.add(key);
+          names.push(clean);
         }
+      });
+      dl.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
+    }
 
-        // ==================== إدارة التخزين المحلي المتزامن (Zero-Latency) ====================
-        function loadLocalData() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                records = Array.isArray(parsed) ? parsed : [];
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-                const rawPreps = localStorage.getItem(PREPS_STORAGE_KEY);
-                const parsedPreps = rawPreps ? JSON.parse(rawPreps) : [];
-                preparationsLog = Array.isArray(parsedPreps) ? parsedPreps : [];
-            } catch (e) {
-                records = [];
-                preparationsLog = [];
-            }
+    function renderClientsList() {
+      const q = normalizeName(document.getElementById("searchInput").value).toLowerCase();
+      const filter = document.getElementById("statusFilter").value;
+      const listEl = document.getElementById("clientsList");
+      const badgeEl = document.getElementById("clientsCountBadge");
+
+      const filtered = records.filter((r) => {
+        const matchesName = !q || normalizeName(r.clientName).toLowerCase().includes(q);
+        const matchesStatus =
+          filter === "all" ||
+          (filter === "executed" && !!r.executed) ||
+          (filter === "pending" && !r.executed);
+        return matchesName && matchesStatus;
+      });
+
+      badgeEl.textContent = filtered.length;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-flower">🌸</div>
+            <div>مفيش مقايسات مسجلة هنا لسه</div>
+            <div style="font-size:0.82rem;margin-top:4px">ابدئي بإضافة أول مقايسة من فوق وهتتحفظ فوراً</div>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((r) => {
+        const firstChar = escapeHtml(normalizeName(r.clientName).charAt(0) || "ع");
+        const typeLabel = r.type === "prep" ? "تحضير" : "مقايسة";
+        const isDone = !!r.executed;
+        return `
+          <div class="client-item">
+            <div class="client-info">
+              <div class="avatar">${firstChar}</div>
+              <div>
+                <div class="client-name">${escapeHtml(r.clientName)}</div>
+                <div class="client-meta">${typeLabel}: ${Number(r.openings) || 0} فتحات • ${escapeHtml(r.date || "")}</div>
+              </div>
+            </div>
+            <div class="client-actions">
+              <button type="button" class="status-btn ${isDone ? "is-done" : "is-pending"}" onclick="toggleExecuted('${r.id}')">
+                ${isDone ? "✓ تم التنفيذ" : "لم يُنفذ"}
+              </button>
+              <button type="button" class="btn-del" onclick="deleteRecord('${r.id}')">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDailyReport() {
+      const selectedDate = document.getElementById("dailyReportDate").value || getTodayStr();
+      const dayItems = records.filter((r) => r.date === selectedDate);
+
+      const dayQuotes = dayItems.filter((r) => r.type === "quote");
+      const dayPreps = dayItems.filter((r) => r.type === "prep");
+
+      const quoteOpenings = dayQuotes.reduce((acc, r) => acc + (Number(r.openings) || 0), 0);
+      const prepOpenings = dayPreps.reduce((acc, r) => acc + (Number(r.openings) || 0), 0);
+
+      document.getElementById("dailyQuotesCount").textContent = dayQuotes.length;
+      document.getElementById("dailyQuoteOpenings").textContent = quoteOpenings;
+      document.getElementById("dailyPrepsCount").textContent = dayPreps.length;
+      document.getElementById("dailyPrepOpenings").textContent = prepOpenings;
+
+      const wrap = document.getElementById("dailyReportTableWrap");
+      if (dayItems.length === 0) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:18px">مفيش تسجيلات في تاريخ ${escapeHtml(selectedDate)}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>العميل</th>
+              <th>النوع</th>
+              <th>عدد الفتحات</th>
+              <th>حالة التنفيذ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${dayItems.map((r) => `
+              <tr>
+                <td><strong>${escapeHtml(r.clientName)}</strong></td>
+                <td>${r.type === "prep" ? "تحضير" : "مقايسة"}</td>
+                <td>${Number(r.openings) || 0}</td>
+                <td>
+                  ${r.executed
+                    ? `<span class="pill-mini-done">✓ تم التنفيذ</span>`
+                    : `<span class="pill-mini-pending">لم يُنفذ</span>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderMonthlyReport() {
+      const selectedMonth = document.getElementById("monthlyReportMonth").value || getCurrentMonthStr();
+      const monthItems = records.filter((r) => String(r.date || "").startsWith(selectedMonth));
+
+      const monthQuotes = monthItems.filter((r) => r.type === "quote");
+      const executedItems = monthItems.filter((r) => !!r.executed);
+
+      const totalOpenings = monthItems.reduce((acc, r) => acc + (Number(r.openings) || 0), 0);
+      const executedOpenings = executedItems.reduce((acc, r) => acc + (Number(r.openings) || 0), 0);
+
+      document.getElementById("monthlyQuotesCount").textContent = monthQuotes.length;
+      document.getElementById("monthlyTotalOpenings").textContent = totalOpenings;
+      document.getElementById("monthlyExecutedCount").textContent = executedItems.length;
+      document.getElementById("monthlyExecutedOpenings").textContent = executedOpenings;
+
+      const wrap = document.getElementById("monthlyReportTableWrap");
+      if (monthItems.length === 0) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:18px">مفيش تسجيلات في شهر ${escapeHtml(selectedMonth)}</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>العميل</th>
+              <th>التاريخ</th>
+              <th>النوع</th>
+              <th>عدد الفتحات</th>
+              <th>التنفيذ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${monthItems.map((r) => `
+              <tr>
+                <td><strong>${escapeHtml(r.clientName)}</strong></td>
+                <td>${escapeHtml(r.date || "")}</td>
+                <td>${r.type === "prep" ? "تحضير" : "مقايسة"}</td>
+                <td>${Number(r.openings) || 0}</td>
+                <td>
+                  ${r.executed
+                    ? `<span class="pill-mini-done">✓ تم التنفيذ</span>`
+                    : `<span class="pill-mini-pending">لم يُنفذ</span>`}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      updateDatalist();
+      renderClientsList();
+      renderDailyReport();
+      renderMonthlyReport();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `houda-tracker-backup-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تحميل النسخة الاحتياطية");
+    }
+
+    function importBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data)) {
+            records = data;
+            persistAll();
+            showToast("تم استرجاع النسخة الاحتياطية بنجاح");
+          } else {
+            showToast("ملف النسخة الاحتياطية غير صالح");
+          }
+        } catch (err) {
+          showToast("تعذر قراءة الملف");
         }
-
-        function saveLocalData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
-                localStorage.setItem(PREPS_STORAGE_KEY, JSON.stringify(preparationsLog));
-            } catch (e) {
-                console.warn('LocalStorage write warning:', e);
-            }
-        }
-
-        function updateClientsDatalist() {
-            const datalist = document.getElementById('clients-datalist');
-            if (!datalist) return;
-            const uniqueNames = [...new Set(records.map(r => r.clientName))];
-            datalist.innerHTML = uniqueNames.map(name => `<option value="${name}">`).join('');
-        }
-
-        function autoFillClientOpenings(val) {
-            const trimmed = val.trim().toLowerCase();
-            if (!trimmed) return;
-            const match = records.find(r => r.clientName.toLowerCase() === trimmed && !r.executed)
-                       || records.find(r => r.clientName.toLowerCase() === trimmed);
-            if (match) {
-                const pOpenings = document.getElementById('p-openings');
-                if (!pOpenings.value) {
-                    pOpenings.value = match.measurementOpenings;
-                }
-            }
-        }
-
-        // تحديث الواجهة وحفظ البيانات محلياً فوراً في نفس اللحظة
-        function commitAndRender() {
-            records.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            saveLocalData();
-            updateClientsDatalist();
-            renderRecordsTable();
-            renderDailyReport();
-            renderMonthlyReport();
-        }
-
-        // ==================== مؤشر حالة الحفظ والمزامنة ====================
-        function updateCloudStatus(state) {
-            const badge = document.getElementById('cloud-status-badge');
-            const dot = document.getElementById('cloud-status-dot');
-            const text = document.getElementById('cloud-status-text');
-            if (!badge || !dot || !text) return;
-
-            if (state === 'cloud-connected') {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition-all';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                text.textContent = 'متزامن سحابياً ☁️✓';
-            } else {
-                badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 transition-all';
-                dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-                text.textContent = 'محفوظ على الجهاز ✓';
-            }
-        }
-
-        // ==================== المزامنة السحابية الآمنة في الخلفية (Firebase Compat) ====================
-        function initSafeCloudSync() {
-            try {
-                if (typeof firebase === 'undefined') {
-                    updateCloudStatus('local');
-                    return;
-                }
-                if (!firebase.apps.length) {
-                    firebase.initializeApp(firebaseConfig);
-                }
-                db = firebase.database();
-                measurementsRef = db.ref('measurements');
-                firebaseReady = true;
-
-                // مراقبة الاتصال بـ Firebase دون حظر أي عمليات
-                db.ref('.info/connected').on('value', (snap) => {
-                    if (snap && snap.val() === true) {
-                        updateCloudStatus('cloud-connected');
-                        pushAllLocalToCloud();
-                    } else {
-                        updateCloudStatus('local');
-                    }
-                }, () => {
-                    updateCloudStatus('local');
-                });
-
-                // الاستماع للتحديثات السحابية ودمجها بأمان بدون مسح البيانات المحلية أبداً
-                measurementsRef.on('value', (snapshot) => {
-                    const cloudVal = snapshot ? snapshot.val() : null;
-                    if (!cloudVal) {
-                        // إذا كانت السحابة فارغة ولدينا بيانات محلية، ارفعها للسحابة ولا تمسح المحلي أبداً
-                        if (records.length > 0) {
-                            pushAllLocalToCloud();
-                        }
-                        return;
-                    }
-
-                    // دمج السجلات حسب المعرف (ID) للحفاظ على كل البيانات المحلية والسحابية معاً
-                    const mergedMap = new Map();
-                    records.forEach(localItem => mergedMap.set(localItem.id, localItem));
-
-                    Object.entries(cloudVal).forEach(([key, val]) => {
-                        if (val && val.clientName) {
-                            const existingLocal = mergedMap.get(key);
-                            if (!existingLocal || (val.updatedAt || val.createdAt || 0) >= (existingLocal.updatedAt || existingLocal.createdAt || 0)) {
-                                mergedMap.set(key, {
-                                    ...val,
-                                    id: key
-                                });
-                            }
-                        }
-                    });
-
-                    records = Array.from(mergedMap.values());
-                    commitAndRender();
-                    updateCloudStatus('cloud-connected');
-                }, () => {
-                    updateCloudStatus('local');
-                });
-            } catch (err) {
-                firebaseReady = false;
-                updateCloudStatus('local');
-            }
-        }
-
-        function syncRecordToCloud(record) {
-            if (!firebaseReady || !measurementsRef || !record || !record.id) return;
-            try {
-                const { id, ...payload } = record;
-                measurementsRef.child(id).set(payload).catch(() => {});
-            } catch (e) {}
-        }
-
-        function deleteRecordFromCloud(id) {
-            if (!firebaseReady || !measurementsRef || !id) return;
-            try {
-                measurementsRef.child(id).remove().catch(() => {});
-            } catch (e) {}
-        }
-
-        function pushAllLocalToCloud() {
-            if (!firebaseReady || !measurementsRef || records.length === 0) return;
-            try {
-                records.forEach(rec => syncRecordToCloud(rec));
-            } catch (e) {}
-        }
-
-        // ==================== التحكم في زر حالة التنفيذ داخل كارت المقايسة الجديدة ====================
-        function setNewMeasurementStatus(isExecuted) {
-            const hiddenInput = document.getElementById('m-executed-value');
-            const pendingBtn = document.getElementById('m-status-pending-btn');
-            const executedBtn = document.getElementById('m-status-executed-btn');
-
-            hiddenInput.value = String(isExecuted);
-
-            if (isExecuted) {
-                executedBtn.className = 'py-2 px-3 rounded-2xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 bg-emerald-500 text-white border-emerald-500 shadow-sm shadow-emerald-200';
-                pendingBtn.className = 'py-2 px-3 rounded-2xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 bg-slate-50 text-slate-500 border-slate-200 hover:bg-amber-50 hover:text-amber-700 hover:border-amber-200';
-            } else {
-                pendingBtn.className = 'py-2 px-3 rounded-2xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 bg-amber-50 text-amber-700 border-amber-300 shadow-xs';
-                executedBtn.className = 'py-2 px-3 rounded-2xl text-xs font-extrabold border transition-all flex items-center justify-center gap-1.5 bg-slate-50 text-slate-500 border-slate-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200';
-            }
-        }
-
-        // ==================== العمليات الأساسية (إضافة مقايسة، تحضير، تبديل، تعديل، حذف) ====================
-        function handleAddMeasurement(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('m-client-name');
-            const openingsInput = document.getElementById('m-openings');
-            const dateInput = document.getElementById('m-date');
-            const executedInput = document.getElementById('m-executed-value');
-
-            const clientName = nameInput.value.trim();
-            const openings = parseInt(openingsInput.value, 10);
-            const selectedDate = dateInput.value || getTodayStr();
-            const isExecuted = executedInput.value === 'true';
-
-            if (!clientName || isNaN(openings) || openings <= 0) return;
-
-            const newId = 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-            const nowTs = Date.now();
-
-            const newRecord = {
-                id: newId,
-                clientName: clientName,
-                measurementOpenings: openings,
-                prepOpenings: isExecuted ? openings : 0,
-                executed: isExecuted,
-                date: selectedDate,
-                prepDate: isExecuted ? selectedDate : null,
-                createdAt: nowTs,
-                updatedAt: nowTs
-            };
-
-            records.unshift(newRecord);
-            commitAndRender();
-            syncRecordToCloud(newRecord);
-
-            nameInput.value = '';
-            openingsInput.value = '';
-            setNewMeasurementStatus(false);
-
-            if (isExecuted) {
-                showToast(`تم تسجيل مقايسة "${clientName}" (${openings} فتحات) — تم التنفيذ ✅`);
-            } else {
-                showToast(`تم تسجيل مقايسة "${clientName}" (${openings} فتحات) 🌸`);
-            }
-        }
-
-        function handleAddPrep(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('p-client-name');
-            const openingsInput = document.getElementById('p-openings');
-            const dateInput = document.getElementById('p-date');
-
-            const clientName = nameInput.value.trim();
-            const prepOpenings = parseInt(openingsInput.value, 10);
-            const selectedDate = dateInput.value || getTodayStr();
-
-            if (!clientName || isNaN(prepOpenings) || prepOpenings <= 0) return;
-
-            const nowTs = Date.now();
-            preparationsLog.unshift({
-                id: 'prep_' + nowTs,
-                clientName: clientName,
-                openings: prepOpenings,
-                date: selectedDate,
-                createdAt: nowTs
-            });
-
-            let existing = records.find(r => r.clientName.toLowerCase() === clientName.toLowerCase() && !r.executed)
-                        || records.find(r => r.clientName.toLowerCase() === clientName.toLowerCase());
-
-            if (existing) {
-                existing.executed = true;
-                existing.prepOpenings = prepOpenings;
-                existing.prepDate = selectedDate;
-                existing.updatedAt = nowTs;
-
-                commitAndRender();
-                syncRecordToCloud(existing);
-                showToast(`تم تسجيل تحضير "${existing.clientName}" وتحويله لـ تم التنفيذ ✅`);
-            } else {
-                const newId = 'rec_' + nowTs + '_' + Math.random().toString(36).slice(2, 7);
-                const newRecord = {
-                    id: newId,
-                    clientName: clientName,
-                    measurementOpenings: prepOpenings,
-                    prepOpenings: prepOpenings,
-                    executed: true,
-                    date: selectedDate,
-                    prepDate: selectedDate,
-                    createdAt: nowTs,
-                    updatedAt: nowTs
-                };
-
-                records.unshift(newRecord);
-                commitAndRender();
-                syncRecordToCloud(newRecord);
-                showToast(`تم تسجيل تحضير "${clientName}" (${prepOpenings} فتحات) ✅`);
-            }
-
-            nameInput.value = '';
-            openingsInput.value = '';
-        }
-
-        function toggleExecution(id) {
-            const item = records.find(r => r.id === id);
-            if (!item) return;
-
-            const nextState = !item.executed;
-            item.executed = nextState;
-            item.updatedAt = Date.now();
-
-            if (nextState) {
-                item.prepOpenings = item.prepOpenings || item.measurementOpenings;
-                item.prepDate = getTodayStr();
-                showToast(`تم تنفيذ "${item.clientName}" بنجاح ✅`);
-            } else {
-                item.prepDate = null;
-                showToast(`تمت إعادة "${item.clientName}" إلى لم يُنفذ ⏳`, 'info');
-            }
-
-            commitAndRender();
-            syncRecordToCloud(item);
-        }
-
-        function deleteRecord(id) {
-            const item = records.find(r => r.id === id);
-            if (!item) return;
-
-            const deletedName = item.clientName;
-            records = records.filter(r => r.id !== id);
-            commitAndRender();
-            deleteRecordFromCloud(id);
-            showToast(`تم حذف سجل "${deletedName}"`, 'info');
-        }
-
-        // فتح نافذة التعديل
-        function openEditModal(id) {
-            const item = records.find(r => r.id === id);
-            if (!item) return;
-            document.getElementById('edit-id').value = item.id;
-            document.getElementById('edit-name').value = item.clientName;
-            document.getElementById('edit-m-openings').value = item.measurementOpenings;
-            document.getElementById('edit-p-openings').value = item.prepOpenings || 0;
-            document.getElementById('edit-status').value = String(item.executed);
-
-            const modal = document.getElementById('edit-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function closeEditModal() {
-            const modal = document.getElementById('edit-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function saveEdit(e) {
-            e.preventDefault();
-            const id = document.getElementById('edit-id').value;
-            const item = records.find(r => r.id === id);
-            if (!item) return;
-
-            const updatedName = document.getElementById('edit-name').value.trim();
-            const updatedMOpenings = parseInt(document.getElementById('edit-m-openings').value, 10) || 1;
-            let updatedPOpenings = parseInt(document.getElementById('edit-p-openings').value, 10) || 0;
-            const isExec = document.getElementById('edit-status').value === 'true';
-            let updatedPrepDate = item.prepDate || null;
-
-            if (isExec && !item.executed) {
-                updatedPrepDate = getTodayStr();
-                if (updatedPOpenings === 0) updatedPOpenings = updatedMOpenings;
-            } else if (!isExec) {
-                updatedPrepDate = null;
-            }
-
-            item.clientName = updatedName;
-            item.measurementOpenings = updatedMOpenings;
-            item.prepOpenings = updatedPOpenings;
-            item.executed = isExec;
-            item.prepDate = updatedPrepDate;
-            item.updatedAt = Date.now();
-
-            closeEditModal();
-            commitAndRender();
-            syncRecordToCloud(item);
-            showToast('تم حفظ التعديلات ✨');
-        }
-
-        // ==================== رسم بطاقات العملاء والتقارير ====================
-        function createClientCardHTML(item, showActions = true) {
-            const statusBadge = item.executed
-                ? `<button onclick="toggleExecution('${item.id}')" title="اضغطي لتغيير الحالة"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-500 text-white shadow-sm shadow-emerald-200 hover:bg-emerald-600 transition cursor-pointer">
-                    <span>✓</span>
-                    <span>تم التنفيذ</span>
-                   </button>`
-                : `<button onclick="toggleExecution('${item.id}')" title="اضغطي لتأكيد التنفيذ"
-                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 transition cursor-pointer">
-                    <span>⏳</span>
-                    <span>لم يُنفذ</span>
-                   </button>`;
-
-            const cardBg = item.executed
-                ? 'bg-emerald-50/35 border-emerald-200/80'
-                : 'bg-white border-blush-100 hover:border-blush-200';
-
-            const prepInfo = item.executed && item.prepOpenings
-                ? `<span class="text-xs font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-lg">تحضير: ${item.prepOpenings} فتحات</span>`
-                : '';
-
-            const actionButtons = showActions ? `
-                <div class="flex items-center gap-1 mr-1">
-                    <button onclick="openEditModal('${item.id}')" title="تعديل" class="p-2 rounded-xl text-slate-400 hover:text-lavender-600 hover:bg-lavender-50 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
-                    </button>
-                    <button onclick="deleteRecord('${item.id}')" title="حذف" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                    </button>
-                </div>` : '';
-
-            return `
-                <div class="${cardBg} border rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all">
-                    <div class="flex items-start sm:items-center gap-3">
-                        <div class="w-10 h-10 rounded-2xl ${item.executed ? 'bg-emerald-100 text-emerald-700' : 'bg-blush-100 text-blush-600'} flex items-center justify-center font-heading font-extrabold text-sm shrink-0">
-                            ${item.clientName.charAt(0)}
-                        </div>
-                        <div>
-                            <h4 class="font-heading font-bold text-slate-800 text-sm sm:text-base">${item.clientName}</h4>
-                            <div class="flex flex-wrap items-center gap-2 mt-1">
-                                <span class="text-xs font-bold text-blush-600 bg-blush-50 px-2.5 py-0.5 rounded-lg border border-blush-100">
-                                    مقايسة: ${item.measurementOpenings} فتحات
-                                </span>
-                                ${prepInfo}
-                                <span class="text-[11px] text-slate-400">📅 ${item.date}</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
-                        ${statusBadge}
-                        ${actionButtons}
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderRecordsTable() {
-            const container = document.getElementById('records-container');
-            const search = document.getElementById('search-input').value.trim().toLowerCase();
-            const filter = document.getElementById('status-filter').value;
-
-            const filtered = records.filter(r => {
-                const matchesSearch = r.clientName.toLowerCase().includes(search);
-                const matchesStatus = filter === 'all'
-                    || (filter === 'executed' && r.executed)
-                    || (filter === 'pending' && !r.executed);
-                return matchesSearch && matchesStatus;
-            });
-
-            document.getElementById('total-count-badge').textContent = filtered.length;
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="text-center py-10 bg-blush-50/30 rounded-2xl border border-dashed border-blush-200">
-                        <p class="text-2xl mb-2">🌸</p>
-                        <p class="text-sm font-bold text-slate-600">مفيش مقايسات مسجلة هنا لسه</p>
-                        <p class="text-xs text-slate-400 mt-1">ابدئي بإضافة أول مقايسة من فوق وهتتحفظ فوراً</p>
-                    </div>
-                `;
-                return;
-            }
-
-            container.innerHTML = filtered.map(item => createClientCardHTML(item, true)).join('');
-        }
-
-        function renderDailyReport() {
-            const datePicker = document.getElementById('daily-date-picker');
-            const targetDate = datePicker.value || getTodayStr();
-            document.getElementById('daily-report-date').textContent = formatArabicDate(targetDate);
-
-            const todayMeasurements = records.filter(r => r.date === targetDate);
-            const todayPreps = records.filter(r => r.executed && (r.prepDate === targetDate || (!r.prepDate && r.date === targetDate)));
-
-            const totalMOpenings = todayMeasurements.reduce((sum, r) => sum + Number(r.measurementOpenings || 0), 0);
-            const totalPOpenings = todayPreps.reduce((sum, r) => sum + Number(r.prepOpenings || r.measurementOpenings || 0), 0);
-
-            document.getElementById('d-stat-measurements').textContent = todayMeasurements.length;
-            document.getElementById('d-stat-openings').textContent = totalMOpenings;
-            document.getElementById('d-stat-executed').textContent = todayPreps.length;
-            document.getElementById('d-stat-prep-openings').textContent = totalPOpenings;
-
-            const map = new Map();
-            todayMeasurements.forEach(r => map.set(r.id, r));
-            todayPreps.forEach(r => map.set(r.id, r));
-            const dayClients = Array.from(map.values());
-
-            const listContainer = document.getElementById('daily-clients-list');
-            if (dayClients.length === 0) {
-                listContainer.innerHTML = `
-                    <div class="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                        <p class="text-sm font-bold text-slate-500">مفيش شغل مسجل في اليوم ده</p>
-                    </div>
-                `;
-            } else {
-                listContainer.innerHTML = dayClients.map(item => createClientCardHTML(item, false)).join('');
-            }
-        }
-
-        function setMonthlyFilter(status) {
-            monthlyFilterStatus = status;
-            ['all', 'executed', 'pending'].forEach(key => {
-                const btn = document.getElementById(`mf-${key}`);
-                if (key === status) {
-                    btn.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-white shadow-xs';
-                } else if (key === 'executed') {
-                    btn.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100';
-                } else if (key === 'pending') {
-                    btn.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-amber-50 text-amber-700 hover:bg-amber-100';
-                } else {
-                    btn.className = 'px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
-                }
-            });
-            renderMonthlyReport();
-        }
-
-        function renderMonthlyReport() {
-            const monthPicker = document.getElementById('monthly-picker');
-            const targetMonth = monthPicker.value || getTodayStr().slice(0, 7);
-
-            const monthRecords = records.filter(r => (r.date && r.date.startsWith(targetMonth)) || (r.prepDate && r.prepDate.startsWith(targetMonth)));
-            const executedRecords = monthRecords.filter(r => r.executed);
-            const pendingCount = monthRecords.length - executedRecords.length;
-
-            const totalOpenings = monthRecords.reduce((sum, r) => sum + Number(r.measurementOpenings || 0), 0);
-            const execOpenings = executedRecords.reduce((sum, r) => sum + Number(r.prepOpenings || r.measurementOpenings || 0), 0);
-
-            const rate = monthRecords.length > 0 ? Math.round((executedRecords.length / monthRecords.length) * 100) : 0;
-
-            document.getElementById('m-stat-total').textContent = monthRecords.length;
-            document.getElementById('m-stat-total-openings').textContent = totalOpenings;
-            document.getElementById('m-stat-executed').textContent = executedRecords.length;
-            document.getElementById('m-stat-exec-openings').textContent = execOpenings;
-            document.getElementById('m-stat-rate').textContent = `${rate}%`;
-            document.getElementById('m-stat-pending-text').textContent = `(متبقي ${pendingCount})`;
-            document.getElementById('m-progress-bar').style.width = `${rate}%`;
-
-            const displayed = monthRecords.filter(r => {
-                if (monthlyFilterStatus === 'executed') return r.executed;
-                if (monthlyFilterStatus === 'pending') return !r.executed;
-                return true;
-            });
-
-            const listContainer = document.getElementById('monthly-clients-list');
-            if (displayed.length === 0) {
-                listContainer.innerHTML = `
-                    <div class="text-center py-8 bg-lavender-50/40 rounded-2xl border border-dashed border-lavender-200">
-                        <p class="text-sm font-bold text-slate-500">لا توجد بيانات مطابقة في هذا الشهر</p>
-                    </div>
-                `;
-            } else {
-                listContainer.innerHTML = displayed.map(item => createClientCardHTML(item, false)).join('');
-            }
-        }
-
-        function switchTab(tabName) {
-            const tabs = ['workspace', 'daily', 'monthly'];
-            tabs.forEach(t => {
-                const section = document.getElementById(`view-${t}`);
-                const btn = document.getElementById(`tab-${t}`);
-                if (t === tabName) {
-                    section.classList.remove('hidden');
-                    btn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all bg-gradient-to-l from-blush-500 to-blush-400 text-white shadow-sm';
-                } else {
-                    section.classList.add('hidden');
-                    btn.className = 'flex-1 py-2.5 px-4 rounded-xl text-sm font-bold transition-all text-slate-600 hover:bg-blush-50';
-                }
-            });
-
-            if (tabName === 'daily') renderDailyReport();
-            if (tabName === 'monthly') renderMonthlyReport();
-        }
-
-        // ==================== النسخ الاحتياطي والاسترجاع JSON ====================
-        function exportBackup() {
-            const dataStr = JSON.stringify(records, null, 2);
-            const blob = new Blob([dataStr], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `مقايسات_هدى_${getTodayStr()}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast('تم تحميل النسخة الاحتياطية بنجاح 💾');
-        }
-
-        function importBackup(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const imported = JSON.parse(e.target.result);
-                    if (Array.isArray(imported)) {
-                        const existingIds = new Set(records.map(r => r.id));
-                        imported.forEach(item => {
-                            const recId = item.id && !existingIds.has(item.id)
-                                ? item.id
-                                : 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-                            const rec = {
-                                id: recId,
-                                clientName: item.clientName,
-                                measurementOpenings: Number(item.measurementOpenings) || 1,
-                                prepOpenings: Number(item.prepOpenings) || 0,
-                                executed: Boolean(item.executed),
-                                date: item.date || getTodayStr(),
-                                prepDate: item.prepDate || null,
-                                createdAt: item.createdAt || Date.now(),
-                                updatedAt: Date.now()
-                            };
-                            records.unshift(rec);
-                            syncRecordToCloud(rec);
-                        });
-                        commitAndRender();
-                        showToast('تم استرجاع بياناتك بنجاح 🌸');
-                    }
-                } catch (err) {
-                    showToast('ملف النسخة الاحتياطية غير صحيح', 'error');
-                }
-            };
-            reader.readAsText(file);
-            event.target.value = '';
-        }
-
-        // ==================== تشغيل التطبيق عند فتح الصفحة ====================
-        (function initApp() {
-            const today = getTodayStr();
-            document.getElementById('today-date-label').textContent = formatArabicDate(today);
-            document.getElementById('m-date').value = today;
-            document.getElementById('p-date').value = today;
-            document.getElementById('daily-date-picker').value = today;
-            document.getElementById('monthly-picker').value = today.slice(0, 7);
-
-            loadLocalData();
-            commitAndRender();
-            initSafeCloudSync();
-        })();
-    </script>
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    document.getElementById("quoteDate").value = getTodayStr();
+    document.getElementById("prepDate").value = getTodayStr();
+    document.getElementById("dailyReportDate").value = getTodayStr();
+    document.getElementById("monthlyReportMonth").value = getCurrentMonthStr();
+
+    loadLocal();
+    renderAll();
+    initFirebase();
+  </script>
 </body>
 </html>
